@@ -1,0 +1,110 @@
+pelo copilot
+
+Ask User
+Completed with input: {
+  "message": "Para passar um procedimento exato para a máquina da empresa, preciso saber qual Linux ela usará e quem precisa acessar o site. Se ainda não souber a distribuição, pode responder “a definir”.",
+  "requestedSchema": {
+    "properties": {
+      "linux": {
+        "type": "string",
+        "title": "Distribuição Linux",
+        "description": "Se ainda não souber, escolha “A definir”.",
+        "oneOf": [
+          {
+            "const": "Ubuntu Server",
+            "title": "Ubuntu Server"
+          },
+          {
+            "const": "Debian",
+            "title": "Debian"
+          },
+          {
+            "const": "Rocky/AlmaLinux",
+            "title": "Rocky/AlmaLinux"
+          },
+          {
+            "const": "A definir",
+            "title": "A definir"
+          },
+          {
+            "const": "Outra",
+            "title": "Outra"
+          }
+        ],
+        "default": "A definir"
+      },
+      "access": {
+        "type": "string",
+        "title": "Quem acessará?",
+        "description": "Isso define rede, firewall e HTTPS.",
+        "oneOf": [
+          {
+            "const": "Somente rede interna da empresa",
+            "title": "Somente rede interna da empresa"
+          },
+          {
+            "const": "Internet, fora da empresa também",
+            "title": "Internet, fora da empresa também"
+          },
+          {
+            "const": "Ainda não decidido",
+            "title": "Ainda não decidido"
+          }
+        ],
+        "default": "Somente rede interna da empresa"
+      }
+    }
+  }
+}
+
+Como o site ficará acessível pela internet, vou considerar segurança e atualizações do sistema além da instalação. Também vou confirmar o ciclo de suporte do Ubuntu 20.04 antes de recomendar essa máquina para exposição pública.
+
+Fetched [https://ubuntu.com/about/release-cycle](https://ubuntu.com/about/release-cycle)
+Completed with input: {"url":"https://ubuntu.com/about/release-cycle"}
+
+Fetched [https://ubuntu.com/20-04](https://ubuntu.com/20-04)
+Completed with input: {
+  "url": "https://ubuntu.com/20-04",
+  "max_length": 4000
+}
+
+Sim. A máquina Linux pode hospedar o site, mas, como o acesso será pela internet, o ideal é não deixar o Node exposto diretamente. O fluxo recomendado é:
+
+**Internet → domínio da empresa → HTTPS (Caddy ou proxy da TI) → aplicação Node → arquivo do cardápio**
+
+### Antes de começar
+
+- **Ubuntu 20.04 está fora do suporte padrão desde maio de 2025.** Para um servidor novo, peça à TI Ubuntu 24.04 ou 26.04 LTS. Se precisarem manter o 20.04, confirmem com a TI que ele está coberto pelo Ubuntu Pro/ESM. [Ciclo de suporte do Ubuntu](https://ubuntu.com/about/release-cycle) · [Ubuntu 20.04](https://ubuntu.com/20-04)
+- Como o acesso será externo, peça à TI para configurar domínio/DNS, firewall e HTTPS. Não abra a porta `3000` para a internet.
+- **Troque o token de publicação antes de colocar o site no ar.** Ele apareceu no README do repositório e nesta conversa. Removê-lo do texto não invalida o token antigo; gere outro. O `server.mjs` permite que qualquer pessoa consulte o cardápio publicado, então use apenas dados autorizados para uma demonstração pública.
+
+### Instalação da aplicação
+
+Com uma versão LTS de Node.js compatível com o projeto, clone o repositório e compile:
+
+```bash
+cd /opt
+sudo git clone https://github.com/mdayansantos/planilhas-para-cardapio.git cardapio
+cd /opt/cardapio
+npm ci
+npm run build
+```
+
+O projeto salva o cardápio em `data/menu.json`. Garanta que essa pasta permaneça no servidor entre atualizações e tenha permissão de escrita para o usuário que executará a aplicação.
+
+Guarde o token em um arquivo protegido, por exemplo `/etc/cardapio.env`:
+
+```ini
+MENU_UPLOAD_TOKEN=seu-token-novo-e-forte
+PORT=3000
+```
+
+Restrinja a leitura desse arquivo à administração. Não o coloque no Git.
+
+### Manter o site rodando
+
+Configure a aplicação como um serviço `systemd`, para iniciar junto com o Linux e reiniciar se houver uma falha. A unidade deve executar `node /opt/cardapio/server.mjs`, usar `/opt/cardapio` como diretório de trabalho e carregar `/etc/cardapio.env`. Assim, não dependerá de um terminal aberto.
+
+Na frente do Node, use o **proxy reverso aprovado pela TI** — por exemplo, Caddy — para encaminhar o domínio ao serviço na porta local `3000` e fornecer HTTPS. A rede deve permitir acesso externo somente às portas `80` e `443`; SSH deve ficar restrito à rede administrativa ou VPN.
+
+O site já tem a estrutura básica para isso: `package.json` define o build e o comando de início. Para uso real, peça também à TI para revisar autenticação, backups do `data/menu.json` e atualizações do sistema.
