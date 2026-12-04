@@ -9,7 +9,7 @@ const restaurantPrices = new Map([
   ['festival de massas', { value: 'R$ 17,95', color: '#b94b3f' }],
 ]);
 
-export function populateDays(days, daySelect) {
+export function populateDays(days, daySelect, selectedDay) {
   daySelect.replaceChildren();
   for (const day of days) {
     const option = document.createElement('option');
@@ -17,10 +17,12 @@ export function populateDays(days, daySelect) {
     option.textContent = day;
     daySelect.append(option);
   }
+  daySelect.value = selectedDay;
+  daySelect.disabled = days.length === 0;
 }
 
-export function renderMenu(menuData, daySelect, menuSummary, menuContent) {
-  const dayIndex = menuData.days.indexOf(daySelect.value);
+export function renderMenu(menuData, day, menuSummary, menuContent) {
+  const dayIndex = menuData.days.indexOf(day);
   const categories = menuData.categories.filter((category) => category.items[dayIndex]);
   const hasRestaurants = categories.some(({ restaurant }) => restaurant);
   const restaurantNames = hasRestaurants
@@ -30,7 +32,7 @@ export function renderMenu(menuData, daySelect, menuSummary, menuContent) {
   const restaurantSummary = restaurantNames.length
     ? ` · ${restaurantNames.length} ${restaurantNames.length === 1 ? 'restaurante' : 'restaurantes'}`
     : '';
-  menuSummary.textContent = `${categorySummary}${restaurantSummary} · ${daySelect.value}`;
+  menuSummary.textContent = `${categorySummary}${restaurantSummary} · ${day}`;
   menuContent.replaceChildren();
 
   const categoryRows = [];
@@ -88,7 +90,7 @@ export function renderMenu(menuData, daySelect, menuSummary, menuContent) {
   } else {
     const dayHeader = document.createElement('th');
     dayHeader.scope = 'col';
-    dayHeader.textContent = daySelect.value;
+    dayHeader.textContent = day;
     headerRow.append(dayHeader);
   }
   tableHead.append(headerRow);
@@ -130,7 +132,7 @@ export function renderMenu(menuData, daySelect, menuSummary, menuContent) {
     const emptyCell = document.createElement('td');
     emptyCell.className = 'menu-empty';
     emptyCell.colSpan = hasRestaurants ? restaurantNames.length + 1 : 2;
-    emptyCell.textContent = `Nenhum prato cadastrado para ${daySelect.value}.`;
+    emptyCell.textContent = `Nenhum prato cadastrado para ${day}.`;
     row.append(emptyCell);
     tableBody.append(row);
   }

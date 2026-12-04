@@ -12,7 +12,16 @@
   <body class="menu-page">
     <main class="page tv-menu-screen">
       <h1 class="visually-hidden">Cardápio dos restaurantes</h1>
-      <select id="day-select" class="visually-hidden" aria-label="Dia do cardápio"></select>
+      <header class="menu-page-header">
+        <div class="menu-brand">
+          <img class="menu-logo" src="/src/logo_sapore.png" alt="Logo da Sapore" />
+          <h2>CARDAPIO</h2>
+        </div>
+        <label class="day-picker" for="day-select">
+          Dia da semana
+          <select id="day-select" aria-label="Dia da semana" disabled></select>
+        </label>
+      </header>
       <section id="menu-section" class="menu-section" aria-label="Cardápio" hidden>
         <p id="menu-summary" class="visually-hidden"></p>
         <div
