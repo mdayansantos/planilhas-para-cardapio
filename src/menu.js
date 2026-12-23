@@ -7,9 +7,43 @@ const emptyMessage = document.querySelector('#empty-message');
 const daySelect = document.querySelector('#day-select');
 const menuSummary = document.querySelector('#menu-summary');
 const menuContent = document.querySelector('#menu-content');
+const fullscreenButton = document.querySelector('#fullscreen-button');
+const fullscreenLabel = document.querySelector('#fullscreen-label');
+const fullscreenStatus = document.querySelector('#fullscreen-status');
+const fullscreenSupported = document.fullscreenEnabled
+  && typeof menuSection.requestFullscreen === 'function'
+  && typeof document.exitFullscreen === 'function';
 
 let displayedMenu;
 let hasManuallySelectedDay = false;
+
+fullscreenButton.disabled = true;
+if (!fullscreenSupported) {
+  fullscreenStatus.textContent = 'Tela cheia não é compatível com este navegador.';
+  fullscreenStatus.hidden = false;
+}
+
+fullscreenButton.addEventListener('click', async () => {
+  fullscreenStatus.hidden = true;
+  try {
+    if (document.fullscreenElement === menuSection) {
+      await document.exitFullscreen();
+    } else {
+      await menuSection.requestFullscreen();
+    }
+  } catch (error) {
+    console.error('Não foi possível alternar para tela cheia.', error);
+    fullscreenStatus.textContent = 'Não foi possível alterar o modo de tela cheia.';
+    fullscreenStatus.hidden = false;
+  }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  const isFullscreen = document.fullscreenElement === menuSection;
+  fullscreenButton.setAttribute('aria-pressed', String(isFullscreen));
+  fullscreenLabel.textContent = isFullscreen ? 'Sair da tela cheia' : 'Tela cheia';
+  if (!isFullscreen) fullscreenStatus.hidden = true;
+});
 
 daySelect.addEventListener('change', () => {
   hasManuallySelectedDay = true;
@@ -27,6 +61,7 @@ async function refreshMenu() {
         menuContent.replaceChildren();
         daySelect.replaceChildren();
         daySelect.disabled = true;
+        fullscreenButton.disabled = true;
         showEmptyState(result.error || 'Ainda não há cardápio publicado.');
         return;
       }
@@ -65,11 +100,13 @@ function renderSelectedMenu() {
   if (!day) {
     menuSection.hidden = true;
     menuContent.replaceChildren();
+    fullscreenButton.disabled = true;
     showEmptyState('Não há dias disponíveis neste cardápio.');
     return;
   }
   renderMenu(displayedMenu, day, menuSummary, menuContent);
   menuSection.hidden = false;
+  fullscreenButton.disabled = !fullscreenSupported;
   emptyState.hidden = true;
 }
 

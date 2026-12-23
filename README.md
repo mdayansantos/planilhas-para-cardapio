@@ -1,14 +1,3 @@
-# Planilhas para Cardápio
-
-O projeto oferece duas páginas independentes no mesmo servidor:
-
-- `/` — envio de planilha Excel ou CSV e remoção do cardápio publicado, protegidos por senha de publicação.
-- `/menu.html` — tela do cardápio para a TV; permite escolher o dia da semana, busca atualizações do servidor a cada 30 segundos e exibe os pratos do dia selecionado.
-
-O servidor publica os dados do cardápio na rede local e os salva em `data/menu.json`. A planilha original é processada no navegador e não é salva no servidor.
-Para remover o cardápio, use o botão “Remover cardápio atual” na página `/`, informe a mesma senha de publicação e confirme. A tela da TV refletirá a remoção na próxima atualização.
-Na tela da TV, use o seletor “Dia da semana” para alternar entre os cardápios de cada dia disponível na planilha.
-
 ## Executar em desenvolvimento
 
 #Windows/PowerShell: se npm apresentar erro de política de execução (npm.ps1), use npm.cmd no lugar. Por exemplo: npm.cmd run build e npm.cmd start. Isso evita alterar a política de execução do sistema.
